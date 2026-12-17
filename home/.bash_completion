@@ -29,4 +29,4 @@ source <(rg --generate complete-bash)
 eval "$(fzf --bash)"
 
 # taskr completion
-source "${HOME}/.local/bin/taskr_completion"
+[[ -r "${HOME}/.local/bin/taskr_completion" ]] && source "${HOME}/.local/bin/taskr_completion"

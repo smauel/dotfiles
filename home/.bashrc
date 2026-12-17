@@ -2,8 +2,15 @@
 # ~/.bashrc
 #
 
-# If not running interactively, don't do anything
+# Omarchy environment (OMARCHY_PATH + PATH), needed even for non-interactive shells
+[[ -r /usr/share/omarchy/default/bash/env-bootstrap ]] && source /usr/share/omarchy/default/bash/env-bootstrap
+
+# If not running interactively, don't do anything else (leave this above the rc source)
 [[ $- != *i* ]] && return
+
+# Omarchy default aliases and functions (if on an Omarchy machine);
+# everything below overrides them
+[[ -n $OMARCHY_PATH && -r $OMARCHY_PATH/default/bash/rc ]] && source "$OMARCHY_PATH/default/bash/rc"
 
 # history
 HISTCONTROL='ignoredups'
@@ -59,6 +66,7 @@ alias gds='git dfs'
 alias gl='git lg'
 alias gap='git ap'
 alias ll='ls -la'
+alias vim='nvim'
 
 alias mcp='mvn clean package'
 alias mci='mvn clean install'
@@ -83,87 +91,5 @@ rainbow() {
     done
     printf '\e[0m\n'
 }
-
-# prompt
-prompt-set-theme() {
-    local theme=${1:-0}
-    local j=0
-
-    # di=directory, ln=symlink, ex=executable
-    local ls_di=""
-    local ls_ln=""
-    local ls_ex=""
-
-    for ((i = theme; i <= 255; i += 30)); do
-        PROMPT_COLORS[j]=$'\e[38;5;'${i}m
-
-        # set ls colors to match prompt theme
-        case $j in
-            0) ls_di="di=38;5;${i}" ;;
-            1) ls_ln="ln=38;5;${i}" ;;
-            2) ls_ex="ex=38;5;${i}" ;;
-        esac
-
-        ((j++))
-    done
-
-    export LS_COLORS="${ls_di}:${ls_ln}:${ls_ex}:"
-}
-
-prompt-init() {
-    local red=$'\e[31m'
-    local reset=$'\e[0m'
-    local bold=$'\e[1m'
-
-    # Construct the prompt:
-    # [(exit code)] <user> - <hostname> <cwd> [git branch] <$|#>
-
-    # exit code of last process
-    PS1='$(c=$?;((c!=0))&&echo "\['"$red"'\]($c) \['"$reset"'\]")'
-
-    # username (red for root)
-	PS1+='\[${PROMPT_COLORS[0]}\]\['"$bold"'\]'
-	PS1+='$(((UID==0))&&echo "\['"$red"'\]")\u\['"$reset"'\]'
-    PS1+='\[${PROMPT_COLORS[1]}\]\['"$bold"'\]@\['"$reset"'\]'
-
-    # hostname
-    PS1+='\[${PROMPT_COLORS[3]}\]\h '
-
-    # cwd
-    PS1+='\[${PROMPT_COLORS[5]}\]\w '
-
-    # optional git branch
-    PS1+='$(b=$(git rev-parse --abbrev-ref HEAD 2>/dev/null);[[ -n $b ]]'
-    PS1+='&&echo -n "\[${PROMPT_COLORS[2]}\](\[${PROMPT_COLORS[3]}\]'
-    PS1+='git:$b\[${PROMPT_COLORS[2]}\]) ")'
-
-    # prompt character
-    PS1+='\[${PROMPT_COLORS[0]}\]\$\['"$reset"'\] '
-
-    # initalize a basic theme just to ensure some colors are set
-    prompt-set-theme 0
-}
-
-prompt-update() {
-    local user=$USER
-    local host=${HOSTNAME%%.*}
-
-    # get the PWD from the prompt as that handles escaping dangerous chars
-    # for us
-    local s='\w'
-    local pwd=${s@P}
-
-    # update title bar
-    local ssh=
-    [[ -n $SSH_CLIENT ]] && ssh='[ssh] '
-    printf '\e]0;%s%s@%s:%s\a' "$ssh" "$user" "$host" "$pwd"
-}
-
-PROMPT_COLORS=()
-PROMPT_COMMAND=prompt-update
-PROMPT_DIRTRIM=2
-
-prompt-init
-prompt-set-theme 29
 
 source "$HOME/.bash_completion"

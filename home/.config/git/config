@@ -1,6 +1,7 @@
 [user]
 	email = samuelmorrison87@gmail.com
 	name = Sam Morrison
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK24mM/MoMz2PBaVESPOhv0Wm4ot2e4w7A8Zbo8pm+Gv
 
 [alias]
     me = config user.name
@@ -10,6 +11,7 @@
 
     a = add
     ap = add -p
+    ci = commit
     cm = commit --verbose
     cam = commit --amend --verbose
 
@@ -46,6 +48,7 @@
 
 [push]
 	default = upstream
+	autoSetupRemote = true   # Automatically set upstream branch on push
 
 [help]
 	autocorrect = 1
@@ -56,3 +59,39 @@
 	process = git-lfs filter-process
 	required = true
 
+
+[init]
+	defaultBranch = master
+[pull]
+	rebase = true              # Rebase (instead of merge) on pull
+[diff]
+	algorithm = histogram      # Clearer diffs on moved/edited lines
+	colorMoved = plain         # Highlight moved blocks in diffs
+	mnemonicPrefix = true      # More intuitive refs in diff output
+[commit]
+	verbose = true             # Include diff comment in commit message template
+	gpgsign = true
+[column]
+	ui = auto                  # Output in columns when possible
+[branch]
+	sort = -committerdate      # Sort branches by most recent commit first
+[tag]
+	sort = -version:refname    # Sort version numbers as you would expect
+	gpgsign = true
+[rerere]
+	enabled = true             # Record and reuse conflict resolutions
+	autoupdate = true          # Apply stored conflict resolutions automatically
+
+# commit signing via 1Password SSH agent
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	program = /opt/1Password/op-ssh-sign
+	allowedSignersFile = ~/.ssh/allowed_signers
+
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
