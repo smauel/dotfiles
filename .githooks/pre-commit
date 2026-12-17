@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Scan staged changes for secrets before committing.
+# Enabled by ./setup (git config core.hooksPath .githooks).
+# Bypass for a single commit with: git commit --no-verify
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "pre-commit: gitleaks is not installed, so staged changes can't be scanned for secrets." >&2
+    echo "Install it (sudo pacman -S gitleaks) or bypass with: git commit --no-verify" >&2
+    exit 1
+fi
+
+exec gitleaks git --pre-commit --staged --redact --no-banner .
